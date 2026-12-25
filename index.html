@@ -203,9 +203,10 @@ function night(t){
   if(n<0)continue
   let time=elapsed-1.64*n
   if(time>3.35)continue
-  const side=n%2,offset=[.162,.206,.245,.14,.19,.23][n%6]
-  const x=w*(side?1-offset:offset),y=h*((w<h?.28:.22)+[.02,.106,.048,.025,.12,.004][n%6])
-  const radius=Math.min(h*.142,w*(w<h?.145:.104))*(1+.15*Math.sin(n*3.72))
+  const side=n%2,portrait=w<h
+  const radius=Math.min(h*.19,w*(portrait?.216:.146))*(1+.055*Math.sin(n*3.72))
+  const offset=portrait?[.233,.223,.248,.229,.221,.24][n%6]:[.185,.19,.205,.17,.18,.215][n%6]
+  const x=w*(side?1-offset:offset),y=portrait?Math.max(h*.315,h*.126+Math.min(.82*w,.45*h)*.185+radius*1.02)+h*[.006,.045,.022,0,.052,.015][n%6]:h*(.249+[.02,.106,.048,.025,.12,.004][n%6])
   const palette=[['#ff91bf','#ffe4c4'],['#78caff','#dbd9ff'],['#d2a1ff','#ffbedf'],['#ffcc99','#fff0df']][n%4]
   if(time<.82){
    for(let k=0;k<19;k++){
@@ -218,7 +219,7 @@ function night(t){
   const age=time-.82
   glow(C,x,y,radius*1.45,palette[0],.19*Math.exp(-age*1.8))
   if(age<.33)flare(C,x,y,radius*.55,palette[1],1-age/.33)
-  const count=w<700?66:102
+  const count=w<700?100:146
   for(let k=0;k<count;k++){
    const seed=(Math.sin(732.91*k+17*n)*4387.33)%1,frac=Math.abs(seed)
    let life=1.45+frac*1.02
@@ -228,13 +229,13 @@ function night(t){
    const vx=Math.cos(theta)*speed,vy=Math.sin(theta)*speed
    const opacity=(1-ease((age/life-.36)/.64))*(.74+.26*Math.sin(age*17+k))
    const col=palette[k%4===0||k%7===0?1:0]
-   const travel=1-Math.exp(-age*2.42),px=x+vx*travel,py=y+vy*travel+radius*.154*age*age
+   const travel=1-Math.exp(-age*2.42),px=x+vx*travel,py=y+vy*travel+radius*.12*age*age
    C.strokeStyle=col;C.lineWidth=w<700?1.15:1.55;C.globalAlpha=opacity*.9
    C.beginPath();C.moveTo(px,py)
    for(let m=1;m<=4;m++){
-    const dt=Math.max(0,age-m*.044),reach=1-Math.exp(-dt*2.42)
-    const xx=x+vx*reach,yy=y+vy*reach+radius*.154*dt*dt
-    if(age<.9||m===1)C.lineTo(xx,yy)
+    const dt=Math.max(0,age-m*.054),reach=1-Math.exp(-dt*2.42)
+    const xx=x+vx*reach,yy=y+vy*reach+radius*.12*dt*dt
+    if(age<1.08||m===1)C.lineTo(xx,yy)
     else if((m+k)%2===0)C.fillRect(xx,yy,1,1)
    }
    C.stroke()
