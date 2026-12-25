@@ -4,7 +4,7 @@
 h1{position:absolute;top:4%;left:50%;transform:translateX(-50%);margin:0;width:min(59vh,calc(92vw - 640px),48vw);filter:drop-shadow(0 0 9px #ffc3ef99)}h1 svg{overflow:visible;width:100%}
 .g{position:absolute;padding:0;background:none!important;border:none;border-radius:8px;transform:translate(-50%,-50%) rotate(var(--a));filter:drop-shadow(0 0 9px var(--c))}.g svg{width:100%;height:100%;overflow:visible}.g:hover,.g:focus-visible{transform:translate(-50%,-60%) scale(1.25);filter:drop-shadow(0 0 15px var(--c))}.g.full:after{content:'✦';position:absolute;right:-2px;top:0;text-shadow:0 0 4px white}
 footer{position:absolute;bottom:4%;width:100%;justify-content:center;gap:12px;letter-spacing:3px;color:#ecedff;font-size:13px}footer:before,footer:after{content:"";width:52px;height:1px;background:linear-gradient(90deg,transparent,#ffd3ec)}footer:after{transform:rotate(180deg)}
-dialog{color:white;background:none;border:0;text-align:center;padding:0;overflow:visible;width:min(90vw,560px)}dialog::backdrop{background:#03091dcc;backdrop-filter:blur(12px)}dialog nav{justify-content:center;margin-top:24px}#close{position:fixed;right:4%;top:4%}#photo{position:relative;display:block;margin:auto;max-width:100%;height:auto}#caption{letter-spacing:4px;margin:18px 0;font:italic 22px Georgia;color:#ffe3f5}small{display:block;color:#ccd6f3;margin-top:16px;letter-spacing:1px}#choose{background:#fce1ee;color:#27213c}#msg{position:fixed;bottom:11%;left:50%;transform:translateX(-50%);background:#162445;padding:12px 18px;border-radius:24px;white-space:nowrap} [hidden]{display:none!important}
+dialog{color:white;background:none;border:0;text-align:center;padding:0;overflow:visible;width:min(90vw,560px)}dialog::backdrop{background:#03091dcc;background:#03091df0}dialog nav{justify-content:center;margin-top:24px}#close{position:fixed;right:4%;top:4%}#photo{position:relative;display:block;margin:auto;max-width:100%;height:auto}#caption{letter-spacing:4px;margin:18px 0;font:italic 22px Georgia;color:#ffe3f5}small{display:block;color:#ccd6f3;margin-top:16px;letter-spacing:1px}#choose{background:#fce1ee;color:#27213c}#msg{position:fixed;bottom:11%;left:50%;transform:translateX(-50%);background:#162445;padding:12px 18px;border-radius:24px;white-space:nowrap} [hidden]{display:none!important}
 @media(max-aspect-ratio:1/1){h1{top:12%;width:min(82vw,45vh)}header{top:3%;left:5%;right:5%}.logo{font-size:17px}.round,header button{height:37px}footer{bottom:6%}}
 
 body.intro :is(.g,h1,footer,#add,#screenBtn){opacity:0;pointer-events:none;visibility:hidden}
@@ -15,9 +15,20 @@ body.intro .g{transition:none;transform:translate(-50%,-50%) scale(.1)}
 #again svg{width:15px}
 @media(max-width:520px){nav{gap:6px}header button{padding:0 10px;font-size:12px;gap:5px}.round{width:36px}.logo{font-size:15px;gap:4px;letter-spacing:2px}.logo svg{width:25px}#again{padding:0 9px}#again svg{display:none}}
 @media(max-width:365px){#screenBtn{display:none}}
-@media(min-aspect-ratio:1/1) and (max-width:1050px){h1{width:min(49vh,41vw)}header{left:2%;right:2%}header button{padding:0 9px}header nav{gap:5px}#again{padding:0 8px}#again svg{display:none}}@media(min-aspect-ratio:1/1) and (max-width:780px){#screenBtn{display:none}header{top:2%}header button{height:30px;font-size:11px}.logo{font-size:14px}}body.intro #add,body.intro #screenBtn{display:none}#add,#choose{display:none!important}</style><body class="intro">
+@media(min-aspect-ratio:1/1) and (max-width:1050px){h1{width:min(49vh,41vw)}header{left:2%;right:2%}header button{padding:0 9px}header nav{gap:5px}#again{padding:0 8px}#again svg{display:none}}@media(min-aspect-ratio:1/1) and (max-width:780px){#screenBtn{display:none}header{top:2%}header button{height:30px;font-size:11px}.logo{font-size:14px}}body.intro #add,body.intro #screenBtn{display:none}#add,#choose{display:none!important}
+button{touch-action:manipulation}
+#close{width:50px;height:50px;font-size:20px;z-index:5;background:#14213e}
+#music{height:40px;padding:0 12px;gap:6px;letter-spacing:0;font-size:12px}
+#music[aria-pressed=true]{border-color:#f4c2dd99;color:#ffe0ee}
+#music svg{width:16px;height:16px}
+#photo{pointer-events:none}
+#box nav{gap:40px}
+@media(max-width:430px){#music{height:37px;padding:0 9px}header nav{gap:5px}#screenBtn{display:none}}
+@media(max-height:480px){#caption,small{margin:6px 0}#box nav{margin-top:8px}}
+@media(max-width:1200px) and (min-aspect-ratio:1/1){#screenBtn{display:none}}
+</style><body class="intro">
 <canvas id="sky"></canvas><main id="tree"></main>
-<header><div class="logo"><svg viewBox="-20 -20 40 40"><defs><path id="arm" d="M0 0V-19M-5-14L0-9 5-14M-4-7L0-3 4-7"/></defs><use href="#arm"/><use href="#arm" transform="rotate(60)"/><use href="#arm" transform="rotate(120)"/><use href="#arm" transform="rotate(180)"/><use href="#arm" transform="rotate(240)"/><use href="#arm" transform="rotate(300)"/></svg>NOËL</div><nav><button id="again"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg><span>跳过开场</span></button><button id="add"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M4 18l5-4 3 2 5-6 4 5"/></svg>添加照片</button><button id="screenBtn" class="round" aria-label="切换全屏"><svg viewBox="0 0 24 24"><path d="M4 9V4H9M15 4H20V9M4 15V20H9M15 20H20V15"/></svg></button></nav></header>
+<header><div class="logo"><svg viewBox="-20 -20 40 40"><defs><path id="arm" d="M0 0V-19M-5-14L0-9 5-14M-4-7L0-3 4-7"/></defs><use href="#arm"/><use href="#arm" transform="rotate(60)"/><use href="#arm" transform="rotate(120)"/><use href="#arm" transform="rotate(180)"/><use href="#arm" transform="rotate(240)"/><use href="#arm" transform="rotate(300)"/></svg>NOËL</div><nav><button id="music" aria-pressed="false" aria-label="播放音乐"><svg viewBox="0 0 24 24"><path d="M9 17V5L21 2v13M9 9l12-3"/><ellipse cx="5.5" cy="18" rx="3.5" ry="2.8"/><ellipse cx="17.5" cy="15.5" rx="3.5" ry="2.8"/></svg><span>音乐</span></button><button id="again"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg><span>跳过开场</span></button><button id="add"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M4 18l5-4 3 2 5-6 4 5"/></svg>添加照片</button><button id="screenBtn" class="round" aria-label="切换全屏"><svg viewBox="0 0 24 24"><path d="M4 9V4H9M15 4H20V9M4 15V20H9M15 20H20V15"/></svg></button></nav></header>
 <h1 aria-label="Merry Christmas"><svg viewBox="0 0 520 96"><defs><linearGradient id="ink"><stop stop-color="#ffcae4"/><stop offset=".48" stop-color="#fff8fd"/><stop offset="1" stop-color="#c6eaff"/></linearGradient></defs>
 <g fill="none" stroke="url(#ink)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3"><path d="M-5 61C-22 43 63-2 53 20S24 80 11 75C-3 71 40 24 63 12Q48 51 43 70Q73 24 93 12C77 41 55 88 86 62Q107 42 99 42C91 41 77 78 99 66Q117 52 116 42C115 36 109 50 123 45L114 66Q138 34 135 45Q132 51 145 44L134 66Q157 33 154 46C140 76 154 71 173 45C156 88 144 104 136 93C129 81 181 60 192 48"/>
 <path d="M255 34C282-3 216 10 199 54C183 98 238 68 261 35C284 2 274 3 262 21L237 68Q279 20 260 56T285 43Q280 51 293 45L282 66Q299 41 305 45C280 86 318 60 329 42Q315 42 324 58C328 70 307 71 309 62Q320 75 353 25C358 15 320 81 345 65L368 44L356 67Q391 24 370 66Q406 24 386 59T409 49C416 36 395 46 396 64Q399 74 419 44Q397 86 439 43Q431 39 435 54C443 78 411 66 425 61Q449 73 493 48M330 37Q371 32 388 34M310 34L311 32"/>
@@ -69,7 +80,10 @@ B.beginPath();for(let i=0;i<10;i++){let t=i*T/10-T/4,r=(i%2?12:28)*k;B.lineTo(X+
 stars.push([X,Y,47*k,'#ffe6ff'])
 gifts.forEach((b,i)=>{b.style.setProperty("--lag",((1-spots[i][1])*.48)+"s");let [x,y]=spots[i],s=Math.max(35,(44+y*15)*k);Object.assign(b.style,{left:X+x*A+'px',top:Y+y*H+'px',width:s+'px',height:s+'px'})})
 }
+let lastDraw=-100
 function draw(t){
+if(box.open || (!active && t-lastDraw<32)){requestAnimationFrame(draw);return}
+lastDraw=t
 if(opening(t)){requestAnimationFrame(draw);return}
 C.clearRect(0,0,w,h);C.globalAlpha=1;C.drawImage(base,0,0,w,h);stars.forEach(([x,y,r,c],i)=>{let a=.56+.44*Math.sin(t*.0025+i*31);flare(C,x,y,r*a,c,a)});for(let [x,y,r,a] of snow){x+=Math.sin(t*.0006+y)*17;y=(y+t*(.009+r*.024))%h;dot(C,x,y,r*1.8,'#e3f3ff',a*.78);if(r>.8)glow(C,x,y,7,'#ceeaff',.26)}requestAnimationFrame(draw)}
 
@@ -132,7 +146,8 @@ function opening(t){
  if(s>4.4){let burst=Math.sin(Math.PI*clamp((s-4.4)/1.15));flare(C,X,Y,burst*H*.2+1,'#ffd9f4',burst);glow(C,X,Y,H*.33,'#b4daff',burst*.34)}
  return true
 }
-resize();seed();onresize=()=>{resize();if(active)seed()}
+resize();seed();let resizeJob
+onresize=()=>{clearTimeout(resizeJob);resizeJob=setTimeout(()=>{if(w!==innerWidth||h!==innerHeight){resize();if(active)seed()}},160)}
 if(matchMedia('(prefers-reduced-motion: reduce)').matches)finish()
 requestAnimationFrame(draw)
 </script><script>let db,idx=0,album=Array.from({length:14},(_,i)=>'memories/'+(i+1)+(i<3?'.jpg':'.webp')),serial=0,timer,batch
@@ -141,23 +156,66 @@ screenBtn.hidden=!document.fullscreenEnabled
 screenBtn.onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
 async function decode(src){let im=new Image;im.src=src;await im.decode();return im}
 
-const cache=new Map()
-async function unlock(i){
+const song=new Audio('winter.mp3'),musicBtn=document.getElementById('music')
+song.loop=true;song.volume=.68;song.preload='auto'
+let manualPause=false
+function indicate(on){
+ musicBtn.setAttribute('aria-pressed',String(on))
+ musicBtn.setAttribute('aria-label',on?'暂停音乐':'播放音乐')
+ musicBtn.lastElementChild.textContent=on?'暂停':'音乐'
+}
+song.onplaying=()=>indicate(true)
+song.onpause=()=>indicate(false)
+function playSong(explicit=false){
+ if(manualPause||!song.paused)return
+ song.play().catch(err=>{if(explicit&&err.name!=='AbortError')say('音乐暂时无法播放，请再点一次')})
+}
+musicBtn.onclick=()=>{
+ manualPause=!song.paused
+ if(manualPause)song.pause()
+ else playSong(true)
+}
+document.addEventListener('click',e=>{if(!musicBtn.contains(e.target)&&!box.open)playSong()},true)
+playSong()
+const cache=new Map(),jobs=new Map()
+function unlock(i){
+ if(!jobs.has(i))jobs.set(i,loadPhoto(i).catch(err=>{jobs.delete(i);throw err}))
+ return jobs.get(i)
+}
+let line=[0,1,2,4,7,12,3,5,6,8,9,10,11,13]
+async function warm(){
+ while(line.length){let i=line.shift();try{await unlock(i)}catch{}}
+}
+if(location.hash.length===44){warm();warm();warm()}
+let fx=0
+function hidePhoto(){
+ ++serial;cancelAnimationFrame(fx);box.close()
+}
+document.getElementById('close').onclick=hidePhoto
+box.oncancel=e=>{e.preventDefault();hidePhoto()}
+box.onclick=e=>{if(e.target===box)hidePhoto()}
+prev.onclick=()=>show((idx+14)%15)
+next.onclick=()=>show((idx+1)%15)
+document.onkeydown=e=>{if(box.open){if(e.key==='ArrowLeft')prev.click();if(e.key==='ArrowRight')next.click()}}
+
+async function loadPhoto(i){
  if(cache.has(i))return cache.get(i)
  const raw=Uint8Array.from(atob(location.hash.slice(1).replace(/-/g,'+').replace(/_/g,'/')),s=>s.charCodeAt(0))
  const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt'])
- const buf=await (await fetch('./'+(i+1)+'.bin')).arrayBuffer()
+ const ctl=new AbortController(),timeout=setTimeout(()=>ctl.abort(),12000)
+ let buf
+ try{const res=await fetch('./'+(i+1)+'.bin',{signal:ctl.signal});if(!res.ok)throw Error();buf=await res.arrayBuffer()}finally{clearTimeout(timeout)}
  const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},key,buf.slice(12))
  const url=URL.createObjectURL(new Blob([clear],{type:i<3?'image/jpeg':'image/webp'}))
  try{let img=await decode(url);cache.set(i,img);return img}finally{URL.revokeObjectURL(url)}
 }
 async function show(i){
-idx=i;let id=++serial,has=!!album[i]
+cancelAnimationFrame(fx);idx=i;let id=++serial,has=!!album[i]
 if(!box.open)box.showModal()
 caption.textContent='Noël  ·  '+String(i+1).padStart(2,'0')+' / 15'
 choose.textContent=has?'更换照片':'＋ 放入照片'
 note.textContent=has?(album[i].startsWith('data:')?'更换的照片仅保存在此浏览器中':'愿每一年的冬天，都有我们。'):'下一张合照，就留给下一个圣诞吧。'
-photo.width=1;photo.height=1
+photo.width=1;photo.height=1;photo.style.width="1px"
 let src
 if(has){
 note.textContent='星光正在汇聚…';try{src=await unlock(i);if(id===serial)note.textContent='愿每一年的冬天，都有我们。'}catch{if(serial===id)note.textContent='请使用含 # 后内容的完整分享链接，或稍后重试';return}
@@ -165,14 +223,37 @@ note.textContent='星光正在汇聚…';try{src=await unlock(i);if(id===serial)
 else {src=document.createElement('canvas');src.width=480;src.height=420;let a=src.getContext('2d');glow(a,240,210,205,colors[i%2],.28);a.globalAlpha=1;let svg=gifts[i].firstChild.cloneNode(true);svg.setAttribute('xmlns','http://www.w3.org/2000/svg');svg.setAttribute('width',240);svg.setAttribute('height',240);a.drawImage(await decode('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.outerHTML)),120,28,240,240)
 a.textAlign='center';a.fillStyle='#fff4fd';a.font='26px serif';a.fillText('把银河里的星星收集起来',240,322);a.fillText('送你一棵圣诞树',240,370)}
 if(serial!=id)return
-let s=Math.min(550/src.width,innerWidth*.85/src.width,Math.max(100,Math.min(innerHeight-192,innerHeight*.62))/src.height),W=photo.width=src.width*s*2,V=photo.height=src.height*s*2,c=photo.getContext('2d',{willReadFrequently:true});photo.style.width=W/2+'px';photo.style.borderRadius=has?'10px':'0'
-c.drawImage(src,0,0,W,V)
-let pixels=c.getImageData(0,0,W,V).data,pts=[],step=Math.max(4,Math.round(Math.sqrt(W*V/11000)))
-for(let y=0;y<V;y+=step)for(let x=0;x<W;x+=step){let p=(y*W+x)*4;if(pixels[p+3]<100)continue;let q=R()*T;pts.push([x,y,Math.cos(q)*W*.58,Math.sin(q)*V*.58,'rgb('+pixels[p]+','+pixels[p+1]+','+pixels[p+2]+')',R()])}
-let start=performance.now()
-function frame(t){if(id!=serial)return
-let u=Math.min(1,(t-start)/1350);c.clearRect(0,0,W,V)
-if(u<1){c.globalAlpha=Math.min(1,u*5,(1-u)*5);for(let [x,y,dx,dy,col,r] of pts){let f=Math.max(0,1-u*(1.18+r*.5))**2;c.fillStyle=f>.18?colors[Math.floor(r*5)]:col;c.fillRect(x+dx*f,y+dy*f,step*(1-f),step*(1-f))}requestAnimationFrame(frame)}
-c.globalAlpha=Math.max(0,(u-.62)/.38);c.drawImage(src,0,0,W,V)}
-requestAnimationFrame(frame)}
+
+const scale=Math.min(580/src.width,innerWidth*.87/src.width,Math.max(96,Math.min(innerHeight-155,innerHeight*.65))/src.height)
+const ratio=Math.min(2,devicePixelRatio||1),W=photo.width=Math.round(src.width*scale*ratio),V=photo.height=Math.round(src.height*scale*ratio)
+const c=photo.getContext('2d')
+photo.style.width=W/ratio+'px';photo.style.borderRadius=has?'10px':'0'
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){c.drawImage(src,0,0,W,V);return}
+const sample=document.createElement('canvas'),nx=32,ny=Math.max(12,Math.round(nx*V/W))
+sample.width=nx;sample.height=ny
+const sc=sample.getContext('2d');sc.drawImage(src,0,0,nx,ny)
+const rgb=sc.getImageData(0,0,nx,ny).data,pts=[]
+for(let j=0;j<nx*ny;j++){
+ let k=j*4;if(rgb[k+3]<100)continue
+ let a=T*R(),r=.14+.36*R()
+ pts.push({x:(j%nx+.5)*W/nx,y:(Math.floor(j/nx)+.5)*V/ny,dx:Math.cos(a)*r*W,dy:Math.sin(a)*r*V,color:'rgb('+rgb[k]+','+rgb[k+1]+','+rgb[k+2]+')'})
+}
+const start=performance.now()
+function frame(t){
+ if(id!==serial||!box.open)return
+ const u=clamp((t-start)/310),f=(1-u)**3
+ c.clearRect(0,0,W,V)
+ c.globalAlpha=.28+.72*ease(u*1.3);c.drawImage(src,0,0,W,V)
+ if(u<1){
+ c.globalAlpha=.91*(1-u*u)
+ for(let j=0;j<pts.length;j++){
+ const p=pts[j];c.fillStyle=j%6===0?colors[j%5]:p.color
+ const d=(2+u*W/nx*.6)*ratio*.7
+ c.fillRect(p.x+p.dx*f-d/2,p.y+p.dy*f-d/2,d,d)
+ }
+ fx=requestAnimationFrame(frame)
+ }
+}
+frame(start)
+}
 </script></html>
