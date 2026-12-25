@@ -110,6 +110,7 @@ targets=[]
 B.globalCompositeOperation='lighter'
 for(let i=0;i<6500;i++){let t=T*R(),r=R()**2*1.65,x=X+Math.cos(t)*A*r,y=Y+H*(1.022+Math.sin(t)*r*.057);dot(B,x,y,R()*1.35,colors[i%4],R()*.65*(1-r/1.8))}
 for(let j=0;j<3;j++){B.save();B.translate(X,Y+H*1.02);B.scale(1,.068);glow(B,0,0,A*(1.7-j*.4),colors[j],.22);B.restore()}
+starFloor()
 function dust(x,y,col,s){
 if(R()<(w<700?.13:.21))targets.push([x,y,col]);let r=(.32+R()**3*1.55)*k*s;dot(B,x,y,r,col,.26+R()*.74)
 if(R()<.055)glow(B,x,y,r*6,col,.44);if(R()<.006)stars.push([x,y,(4+R()*9)*k,col])}
@@ -136,31 +137,124 @@ gifts.forEach((b,i)=>{b.style.setProperty("--lag",((1-spots[i][1])*.48)+"s");let
 let lastDraw=-100
 function draw(t){
 if((waiting&&t-lastDraw<60)||box.open || (!active && t-lastDraw<32)){requestAnimationFrame(draw);return}
-lastDraw=t
+spinAngle+=Math.min(64,t-lastDraw)*.00011;lastDraw=t
 if(opening(t)){requestAnimationFrame(draw);return}
-C.clearRect(0,0,w,h);C.globalAlpha=1;C.drawImage(base,0,0,w,h);stars.forEach(([x,y,r,c],i)=>{let a=.56+.44*Math.sin(t*.0025+i*31);flare(C,x,y,r*a,c,a)});for(let [x,y,r,a] of snow){x+=Math.sin(t*.0006+y)*17;y=(y+t*(.009+r*.024))%h;dot(C,x,y,r*1.8,'#e3f3ff',a*.78);if(r>.8)glow(C,x,y,7,'#ceeaff',.26)}requestAnimationFrame(draw)}
+C.clearRect(0,0,w,h);C.globalAlpha=1;C.drawImage(base,0,0,w,h);night(t);stars.forEach(([x,y,r,c],i)=>{let a=.56+.44*Math.sin(t*.0025+i*31);flare(C,x,y,r*a,c,a)});for(let [x,y,r,a] of snow){x+=Math.sin(t*.0006+y)*17;y=(y+t*(.009+r*.024))%h;dot(C,x,y,r*1.8,'#e3f3ff',a*.78);if(r>.8)glow(C,x,y,7,'#ceeaff',.26)}requestAnimationFrame(draw)}
 
 let waiting=true,startAt=null,active=true,swarm=[],mist=document.createElement('canvas')
 const clamp=x=>Math.min(1,Math.max(0,x)),ease=x=>{x=clamp(x);return x*x*(3-2*x)}
-function seed(){
- const span=Math.min(h,w),m=mist.getContext('2d')
- mist.width=w;mist.height=h;m.globalCompositeOperation='lighter'
- swarm=targets.slice(0).map(([x,y,col],i)=>{
- let r=R()**.88,arm=i%2,wind=arm*Math.PI+5*r,theta=wind+(R()+R()+R()-1.5)*.58,
- v=clamp((y-Y)/H),a=R(),b=R(),size=.6+2.2*b**5
- let z=(R()+R()+R()-1.5)*span*.085*(.35+r)
- let c=arm?'#ff99d4':'#76caff'
- if(i%15===0){
- let u=r*Math.cos(theta),q=r*Math.sin(theta)
- glow(m,w*(.5+.62*u),h*(.49-.31*u+.21*q)+z,span*(.04+R()*.13),c,.043)
+const stillSky=matchMedia('(prefers-reduced-motion: reduce)').matches
+let floorLights=[],epoch=0,galaxyRadius,tilt,flatten,spinAngle=0
+function starFloor(){
+ floorLights=[]
+ const baseY=Y+H*1.02,gap=h-baseY
+ B.save();B.globalCompositeOperation='lighter'
+ for(let band=0;band<4;band++){
+  const col=['#638fff','#c990ff','#ff92ce','#92deff'][band]
+  for(let j=0;j<26;j++){
+   const x=j*w/25,y=baseY+gap*(.04+.11*band+.11*Math.sin(x/w*8+band*1.4))
+   B.save();B.translate(x,y);B.scale(1,.12);glow(B,0,0,w*.12,col,.047);B.restore()
+  }
  }
- return {x,y,col,r,theta,z,v,a,b,size,c,delay:.68+(1-v)*2.25+a*.52,spin:wind*1.2+v*19}
+ for(let j=0;j<Math.min(10000,2300+w*5);j++){
+  const x=R()*w,u=x/w,band=j%3,depth=R()**2
+  let v=depth*1.14-.22
+  if(j%2)v=.055+.2*band+.115*Math.sin(7*u+band*1.75)+(R()+R()-1)*.25
+  const y=baseY+gap*v,lum=(.23+R()*.66)*(1-.85*ease((v-.42)/.54))*(1-.85*ease((v-.23)*3)*(1-ease(Math.abs(u-.5)*5)))
+  const col=colors[j%5],r=(.35+R()**4*1.65)*(.85+v*.85)
+  B.fillStyle=col;B.globalAlpha=lum;B.fillRect(x,y,r*1.45,r)
+  if(j%23===0)glow(B,x,y,3+r*3,col,lum*.43)
+  if(j%61===0&&v<.68)floorLights.push([x,y,3+R()*8,col,R()*T])
+ }
+ B.restore()
+}
+function night(t){
+ if(stillSky)return
+ C.save();C.globalCompositeOperation='lighter'
+ for(const [x,y,r,c,p] of floorLights){
+  const a=(.5+.5*Math.sin(t*.0024+p+x*.01))**5
+  if(a>.08)flare(C,x,y,r*a,c,a*.93)
+ }
+ const elapsed=(t-epoch)*.001
+ for(let j=0;j<3;j++){
+  let n=Math.floor(elapsed/1.64)-j
+  if(n<0)continue
+  let time=elapsed-1.64*n
+  if(time>3.35)continue
+  const side=n%2,offset=[.162,.206,.245,.14,.19,.23][n%6]
+  const x=w*(side?1-offset:offset),y=h*((w<h?.28:.22)+[.02,.106,.048,.025,.12,.004][n%6])
+  const radius=Math.min(h*.142,w*(w<h?.145:.104))*(1+.15*Math.sin(n*3.72))
+  const palette=[['#ff91bf','#ffe4c4'],['#78caff','#dbd9ff'],['#d2a1ff','#ffbedf'],['#ffcc99','#fff0df']][n%4]
+  if(time<.82){
+   for(let k=0;k<19;k++){
+    const z=Math.max(0,1-time/.82+k*.009),sx=x+(side?1:-1)*radius*.36*z,sy=y+radius*2.05*z**1.65
+    dot(C,sx,sy,1.6-k*.065,palette[1],(1-k/19)*.83)
+    if(!k)glow(C,sx,sy,9,palette[0],.8)
+   }
+   continue
+  }
+  const age=time-.82
+  glow(C,x,y,radius*1.45,palette[0],.19*Math.exp(-age*1.8))
+  if(age<.33)flare(C,x,y,radius*.55,palette[1],1-age/.33)
+  const count=w<700?66:102
+  for(let k=0;k<count;k++){
+   const seed=(Math.sin(732.91*k+17*n)*4387.33)%1,frac=Math.abs(seed)
+   let life=1.45+frac*1.02
+   if(age>=life)continue
+   const theta=k*2.39996+n*1.71+seed*.065
+   const speed=radius*(k%4===0?.52:1)*(.7+.44*frac)
+   const vx=Math.cos(theta)*speed,vy=Math.sin(theta)*speed
+   const opacity=(1-ease((age/life-.36)/.64))*(.74+.26*Math.sin(age*17+k))
+   const col=palette[k%4===0||k%7===0?1:0]
+   const travel=1-Math.exp(-age*2.42),px=x+vx*travel,py=y+vy*travel+radius*.154*age*age
+   C.strokeStyle=col;C.lineWidth=w<700?1.15:1.55;C.globalAlpha=opacity*.9
+   C.beginPath();C.moveTo(px,py)
+   for(let m=1;m<=4;m++){
+    const dt=Math.max(0,age-m*.044),reach=1-Math.exp(-dt*2.42)
+    const xx=x+vx*reach,yy=y+vy*reach+radius*.154*dt*dt
+    if(age<.9||m===1)C.lineTo(xx,yy)
+    else if((m+k)%2===0)C.fillRect(xx,yy,1,1)
+   }
+   C.stroke()
+   dot(C,px,py,1.55,col,opacity)
+   if(k%3===0)glow(C,px,py,7,col,.64*opacity)
+  }
+ }
+ C.restore()
+}
+function spiral(r,arm){
+ return arm*Math.PI+4.2*Math.log(1+8*r)+.075*Math.sin(19*r+arm)
+}
+function galaxy(){
+ const m=mist.getContext('2d'),size=w<700?940:1450
+ mist.width=mist.height=size
+ m.translate(size/2,size/2);m.scale(size/1200,size/1200);m.globalCompositeOperation='lighter'
+ galaxyRadius=Math.min(w*.66,h*(w>h?.87:.65))
+ tilt=w>h?-.38:-.65;flatten=w>h?.43:.57
+ for(let j=0;j<30000;j++){
+  const r=.012+.98*R()**.95,arm=j%2,branch=j%5===0?1.12:j%6===0?-.54:0
+  const a=spiral(r,arm)+branch+(R()+R()+R()-1.5)*(j%3?.33:1.34)
+  const rad=r*570+(R()+R()-1)*14,x=rad*Math.cos(a),y=rad*Math.sin(a)
+  const col=branch?'#a269ef':arm?'#ff86bb':'#63b4ff',fade=(1-ease((r-.63)/.37))*(.55+.45*Math.sin(r*39+arm)**2)
+  if(j%17===0)glow(m,x,y,13+R()*60,col,.058*fade)
+  if(j%83===0)glow(m,x,y,5+R()*19,'#ffe9fa',.19*fade)
+  const d=.46+R()**6*1.9
+  m.fillStyle=j%4?col:'#ffeaff';m.globalAlpha=fade*(.18+R()*.61)
+  m.fillRect(x,y,d,d*1.5)
+ }
+ glow(m,0,0,247,'#9765ec',.32);glow(m,0,0,135,'#ffa3cc',.43)
+ glow(m,0,0,70,'#ffefe3',.8);glow(m,0,0,30,'#ffffff',1)
+}
+function seed(){
+ galaxy()
+ swarm=targets.map(([x,y,col],i)=>{
+ const r=.008+.965*R()**1.19,arm=i%2,wind=spiral(r,arm),theta=wind+(R()+R()+R()-1.5)*.33
+ const v=clamp((y-Y)/H),a=R(),b=R(),size=.55+1.9*b**6,z=(R()+R()-1)*galaxyRadius*.037
+ return {x,y,col,r,theta,z,v,b,size,c:arm?'#ffabd7':'#87ceff',delay:.68+(1-v)*2.25+a*.52,spin:wind*1.2+v*19}
  })
- glow(m,w*.5,h*.49,span*.21,'#d1a5ff',.4)
- glow(m,w*.5,h*.49,span*.07,'#ffe8fc',.8)
 }
 function finish(){
- active=false;document.body.classList.remove('intro');again.lastElementChild.textContent='重播开场'
+ epoch=performance.now();active=false;document.body.classList.remove('intro');again.lastElementChild.textContent='重播开场'
 }
 again.onclick=()=>{
  if(active)return finish()
@@ -173,11 +267,15 @@ function opening(t){
  if(s>5.55){finish();return false}
  C.clearRect(0,0,w,h);C.globalAlpha=1;C.drawImage(field,0,0,w,h)
  C.save();C.globalCompositeOperation='lighter'
- C.globalAlpha=1-ease((s-.55)/2.35);C.drawImage(mist,0,0,w,h)
+ const phi=spinAngle+.21*s*s,gr=galaxyRadius*(1-.32*ease((s-.68)/2.6)),ct=Math.cos(tilt),st=Math.sin(tilt)
+ const veil=1-ease((s-.6)/2.6)
+ C.save();C.translate(w*.5,h*.49);C.rotate(tilt);C.scale(1,flatten);C.rotate(phi)
+ C.globalAlpha=veil;C.drawImage(mist,-gr,-gr,gr*2,gr*2);C.restore()
+ flare(C,w*.5,h*.49,Math.min(w,h)*.074,'#ffe2f1',veil*.86)
  let X=w*.5,fade=1-ease((s-4.2)/1.02),scale=Math.max(.72,Math.min(1.4,H/500))
  for(let i=0;i<swarm.length;i++){
- let p=swarm[i],u=ease((s-p.delay)/1.68),a=p.theta+s*(.16+.14*(1-p.r)),l=p.r*Math.cos(a),q=p.r*Math.sin(a)
- let sx=w*(.5+.62*l),sy=h*(.49-.31*l+.21*q)+p.z
+ let p=swarm[i],u=ease((s-p.delay)/1.68),a=p.theta+phi,l=p.r*Math.cos(a),q=p.r*Math.sin(a)
+ let sx=w*.5+gr*.95*(ct*l-st*q*flatten),sy=h*.49+gr*.95*(st*l+ct*q*flatten)+p.z
  let f=Math.sin(u*Math.PI),ang=p.spin+u*5.7
  let x=sx*(1-u)+p.x*u+f*A*.84*Math.cos(ang),y=sy*(1-u)+p.y*u+f*H*(.19+.135*Math.sin(ang))
  let col=u>.8?p.col:p.b>.78?'#ffefff':p.c,d=p.size*scale
