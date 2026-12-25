@@ -70,6 +70,15 @@ body>.diamonds{z-index:0}
 #stage canvas{max-width:calc(100% - 40px);max-height:calc(100% - 40px)}
 #close{z-index:8}
 @media(max-height:480px){#frame svg{width:43px}}
+@keyframes jewel{0%,100%{opacity:.45;transform:scale(.65) rotate(0deg)}48%{opacity:1;transform:scale(1.22) rotate(28deg)}}
+@keyframes sheen{0%,63%{transform:translateX(-110%)}100%{transform:translateX(110%)}}
+.charm{position:relative;display:block;width:50%;height:56%;border:1.5px solid #ffedcc;border-radius:20%;background:#203550;box-shadow:0 0 0 1px #c49364,0 0 6px #fff7e6,0 0 13px 3px var(--c),0 1px 4px #152555;pointer-events:none}
+.charm canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:16%}
+.charm:before{content:'';position:absolute;width:25%;height:20%;left:37%;top:-26%;border-radius:50%;border:1px solid #ffe2a1;background:#c69460aa}
+.charm:after{content:'';position:absolute;right:-28%;top:-29%;width:58%;height:61%;background:#fff;clip-path:polygon(50% 0,59% 39%,100% 50%,59% 61%,50% 100%,41% 61%,0 50%,41% 39%);animation:jewel 2.1s var(--phase) infinite ease-in-out}
+.charm i{position:absolute;inset:0;overflow:hidden;border-radius:16%}
+.charm i:after{content:'';position:absolute;inset:0;background:linear-gradient(112deg,transparent 27%,#fff9 48%,transparent 65%);animation:sheen 4.5s var(--phase) infinite}
+@media(prefers-reduced-motion:reduce){.charm:after,.charm i:after{animation:none}}
 </style><body class="intro waiting">
 <audio id="track" src="winter.mp3" preload="auto" loop playsinline></audio>
 <div id="gate"><button id="light">♫ 点亮星河</button><button id="quiet">静音进入</button></div>
@@ -357,6 +366,18 @@ musicBtn.onclick=()=>{
  if(!song.paused){manualPause=true;song.pause()}
  else{manualPause=false;playSong(true)}
 }
+function mountCharm(i,img){
+ const btn=gifts[i]
+ if(btn.querySelector('.charm'))return
+ const charm=document.createElement('span'),mini=document.createElement('canvas')
+ charm.className='charm';charm.setAttribute('aria-hidden','true')
+ charm.style.setProperty('--phase',(-i*.763)+'s')
+ mini.width=100;mini.height=112
+ const g=mini.getContext('2d'),ratio=Math.max(100/img.width,112/img.height)
+ const focus=[.29,.28,.32,.35,.58,.42,.42,.4,.42,.44,.38,.36,.52,.52][i]
+ g.drawImage(img,(100-img.width*ratio)/2,(112-img.height*ratio)*focus,img.width*ratio,img.height*ratio)
+ charm.append(mini,document.createElement('i'));btn.replaceChildren(charm)
+}
 const cache=new Map(),jobs=new Map(),smallPics=new Map(),thumbs=new Map()
 let receive
 const packed=new Promise(resolve=>receive=resolve)
@@ -371,7 +392,7 @@ async function thumbnail(i){
  const data=Uint8Array.from(atob(parts[i]),c=>c.charCodeAt(0))
  const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},await getKey(),data.slice(12))
  const url=URL.createObjectURL(new Blob([clear],{type:'image/webp'}))
- try{const im=await decode(url);smallPics.set(i,im);return im}finally{URL.revokeObjectURL(url)}
+ try{const im=await decode(url);smallPics.set(i,im);mountCharm(i,im);return im}finally{URL.revokeObjectURL(url)}
 }
 function quick(i){
  if(!thumbs.has(i))thumbs.set(i,thumbnail(i))
@@ -498,7 +519,7 @@ async function loadPhoto(i){
  try{const res=await fetch('./'+(i+1)+'.bin'+([3,13].includes(i)?'?v=5':''),{signal:ctl.signal});if(!res.ok)throw Error();buf=await res.arrayBuffer()}finally{clearTimeout(timeout)}
  const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},key,buf.slice(12))
  const url=URL.createObjectURL(new Blob([clear],{type:i<3?'image/jpeg':'image/webp'}))
- try{let img=await decode(url);cache.set(i,img);return img}finally{URL.revokeObjectURL(url)}
+ try{let img=await decode(url);cache.set(i,img);mountCharm(i,img);return img}finally{URL.revokeObjectURL(url)}
 }
 const wishes=["出生时睁眼见的第一面可能不是你，但是长大后却常常和你对视。", "上一次的圣诞树被超级姐妹花吃掉啦。", "以前靠在你肩上，后来偷偷长得和你一样高。", "小姨比的是小心心，我收到的是一大颗。", "城堡这么大，还是没抢过小姨的镜头。", "海风把头发吹乱了，回头这一笑刚刚好。", "小红帽坐在海边，今天不去外婆家。", "小姨这天背着我偷偷玩雪啦。", "鱼只剩骨头了 和小姨凑到一起就是傻乐", "小姨是我们所有人的老大", "门开了一条缝，春天就穿着黄毛衣进来了。", "别人捡一片秋天，你直接抱走了一大捧。", "穿红衣、戴墨镜，连风都知道该往哪边吹。", "左右两位辛苦了，今天给我小姨当背景板。"]
 async function show(i,slide=0){
