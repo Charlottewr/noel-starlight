@@ -57,6 +57,19 @@ body>.diamonds{z-index:0}
 #stage.busy:before{content:'✦　✧　✦';position:absolute;top:46%;color:#ffe1f3;font-size:24px;animation:glint 1s infinite}
 #stage.busy canvas{visibility:hidden}
 @media(prefers-reduced-motion:reduce){.diamonds i{animation:none}}
+#frame{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:2;border-radius:14px;border:1px solid #ffe2ad;background:none;box-shadow:0 0 0 3px #78364d,0 0 0 4px #deac75,0 0 20px #ffc2a52b,inset 0 0 0 3px #fff2dce8}
+#frame:before{content:"";position:absolute;inset:-7px;border:1px dashed #f4d9a8a1;border-radius:18px}
+#frame svg{position:absolute;width:clamp(52px,10vmin,87px);height:auto;overflow:visible;filter:drop-shadow(0 2px 3px #08102180)}
+#frame svg:first-child{left:-16px;top:-16px}
+#frame svg:last-child{bottom:-16px;right:-16px;transform:rotate(180deg)}
+#frame i{position:absolute;color:#ffecba;font-style:normal;font-size:21px;text-shadow:0 0 9px #ffbb66;animation:glint 2.6s infinite}
+#frame i:nth-child(2){right:-8px;top:-13px}
+#frame i:nth-child(3){bottom:-13px;left:-8px;animation-delay:-1.3s}
+#stage.busy #frame{display:none}
+#stage{grid-template-columns:100%;grid-template-rows:100%}
+#stage canvas{max-width:calc(100% - 40px);max-height:calc(100% - 40px)}
+#close{z-index:8}
+@media(max-height:480px){#frame svg{width:43px}}
 </style><body class="intro waiting">
 <audio id="track" src="winter.mp3" preload="auto" loop playsinline></audio>
 <div id="gate"><button id="light">♫ 点亮星河</button><button id="quiet">静音进入</button></div>
@@ -76,7 +89,7 @@ for(let n=0;n<55;n++){
 <path stroke-width="1" d="M227 80Q328 64 480 78T513 61M24 81Q76 71 125 78"/></g><path fill="#fff" d="M180 16l2 10 8 2-8 2-2 10-2-10-8-2 8-2zM466 19l2 12 9 2-9 2-2 12-2-12-9-2 9-2z"/></svg></h1>
 <footer><button id="watch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4L20 12L6 20Z" fill="currentColor"/></svg>点击礼物，拆开回忆 <span>自动播放</span></button></footer>
 <input type=file id="files" accept="image/*" hidden><div id="msg" hidden></div>
-<dialog id="box"><button id="close" class="round" aria-label="关闭">✕</button><div id="caption"></div><div id="stage"><canvas id="photo"></canvas></div><small id="note" aria-live="polite"></small><nav><button class="round" id="prev" aria-label="上一份">❮</button><button id="cycle" aria-pressed="false">▶ 自动播放</button><button id="choose">＋ 放入照片</button><button id="next" class="round" aria-label="下一份">❯</button></nav></dialog>
+<dialog id="box"><button id="close" class="round" aria-label="关闭">✕</button><div id="caption"></div><div id="stage"><canvas id="photo"></canvas><div id="frame" aria-hidden="true" hidden></div></div><small id="note" aria-live="polite"></small><nav><button class="round" id="prev" aria-label="上一份">❮</button><button id="cycle" aria-pressed="false">▶ 自动播放</button><button id="choose">＋ 放入照片</button><button id="next" class="round" aria-label="下一份">❯</button></nav></dialog>
 <script>const colors=['#ff97c9','#80cfff','#ffe1ed','#adafff','#ffffff'],R=Math.random,T=Math.PI*2,C=sky.getContext('2d'),base=document.createElement('canvas'),B=base.getContext('2d'),spots=[[0,.18],[-.15,.32],[.19,.34],[-.33,.48],[.025,.46],[.36,.51],[-.52,.65],[-.17,.63],[.21,.68],[.53,.66],[-.73,.84],[-.38,.82],[0,.87],[.4,.83],[.75,.86]]
 const gifts=spots.map((p,i)=>{
 let b=document.createElement('button'),blue=[1,4,5,6,8,11,14].includes(i),a=colors[+blue],d=blue?'#438ace':'#d95391',l=blue?'#d4faff':'#ffe1f1'
@@ -382,6 +395,38 @@ setTimeout(warmPhotos,750)
 let fx=0,automatic=false,advance=0,drag=null,ghost=null,ready=false
 const stageEl=document.getElementById('stage'),cycleBtn=document.getElementById('cycle')
 const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+const frameEl=document.getElementById('frame')
+function pine(id){
+ let needles=''
+ for(let j=0;j<16;j++){
+  const x=5+j*4.65,y=Math.sin(j*.21)*2,reach=14-j*.37
+  for(const side of [-1,1]){
+   needles+='<path stroke="'+['#184a40','#3f8c6c','#80b798','#285e50'][j%4]+'" stroke-width="'+(3-j*.105)+'" d="M'+x+' '+y+'q7 '+(-2*side)+' '+reach+' '+(-side*(9-j*.33))+'"/>'
+  }
+ }
+ return `<svg viewBox="0 0 104 104" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+ <linearGradient id="gold${id}"><stop stop-color="#c48239"/><stop offset=".38" stop-color="#fff6ce"/><stop offset=".74" stop-color="#f6c773"/><stop offset="1" stop-color="#ae5c24"/></linearGradient>
+ <radialGradient id="berry${id}" cx=".3" cy=".25" r=".75"><stop stop-color="#ffb5ae"/><stop offset=".4" stop-color="#e54c60"/><stop offset="1" stop-color="#841529"/></radialGradient>
+ <g id="pine${id}" stroke-linecap="round" fill="none"><path d="M0 0Q40 4 90 0" stroke="#5c7452" stroke-width="2"/>${needles}</g>
+ </defs>
+ <g transform="translate(18 18)">
+ <use href="#pine${id}" transform="rotate(-6) scale(.91)"/><use href="#pine${id}" transform="rotate(95) scale(.88)"/>
+ <use href="#pine${id}" transform="rotate(12) scale(.51)"/><use href="#pine${id}" transform="rotate(75) scale(.52)"/>
+ <g fill="url(#berry${id})"><circle cx="41" cy="-3" r="5"/><circle cx="49" cy="3" r="4"/><circle cx="39" cy="6" r="4.5"/><circle cx="-4" cy="43" r="5"/><circle cx="4" cy="49" r="4"/><circle cx="6" cy="40" r="4.8"/></g>
+ <g fill="#ffefc4"><circle cx="63" cy="-7" r="2.6"/><circle cx="-6" cy="62" r="2.5"/><circle cx="7" cy="29" r="2.2"/><circle cx="30" cy="7" r="2.5"/></g>
+ <g transform="translate(4 4) rotate(-37)" fill="url(#berry${id})" stroke="#ffc59f" stroke-width=".9"><path d="M0 0Q-28 -24 -23 -3Q-27 13 0 3Q24 15 22 -3Q26 -22 0 0Z"/><path d="M0 1L-13 23L-6 20L-3 25L1 4L8 22L12 16L19 17Z"/><circle r="5" fill="url(#gold${id})"/></g>
+ <g transform="translate(15 14) rotate(${id===1?-28:152} 1 12)" fill="url(#gold${id})" stroke="#fff3bd" stroke-width="1"><circle cy="21" r="3.4"/><path d="M-12 19Q-7 15 -8 8C-8 -3 8 -3 8 8Q7 15 12 19Z"/><path d="M-12 19H12" stroke-width="3"/><path d="M-4 5L-5 13" stroke="white"/></g>
+ </g></svg>`
+}
+frameEl.innerHTML=pine(1)+'<i>✦</i><i>✦</i>'+pine(2)
+function fitFrame(){
+ if(!box.open||idx===14||photo.width<2){frameEl.hidden=true;return}
+ frameEl.style.width=photo.offsetWidth+6+'px'
+ frameEl.style.height=photo.offsetHeight+6+'px'
+ frameEl.hidden=false
+}
+if('ResizeObserver' in window)new ResizeObserver(fitFrame).observe(photo)
 function schedule(){
  clearTimeout(advance)
  if(automatic&&ready&&box.open&&!document.hidden&&!drag){
@@ -436,7 +481,7 @@ function slideOut(){
 }
 
 function hidePhoto(){
- mode(false);drag=null;ready=false;clearMotion();++serial;cancelAnimationFrame(fx);box.close()
+ mode(false);frameEl.hidden=true;drag=null;ready=false;clearMotion();++serial;cancelAnimationFrame(fx);box.close()
 }
 document.getElementById('close').onclick=hidePhoto
 box.oncancel=e=>{e.preventDefault();hidePhoto()}
@@ -492,10 +537,10 @@ if(slide&&automatic)slideOut()
 ready=true
 schedule()
 if(ghost)photo.animate([{transform:'translateX('+stageEl.clientWidth+'px)'},{transform:'translateX(0)'}],{duration:390,easing:'ease-in-out'})
-const scale=Math.min(580/src.width,innerWidth*.87/src.width,Math.max(90,Math.min(innerHeight-(innerHeight<=480?170:225),innerHeight*.65))/src.height)
+const scale=Math.min((stageEl.clientWidth-44)/src.width,Math.max(40,stageEl.clientHeight-44)/src.height)
 const ratio=Math.min(2,devicePixelRatio||1),W=photo.width=Math.round(src.width*scale*ratio),V=photo.height=Math.round(src.height*scale*ratio)
 const c=photo.getContext('2d')
-photo.style.width=W/ratio+'px';photo.style.borderRadius=has?'10px':'0'
+photo.style.width=W/ratio+'px';photo.style.borderRadius=has?'10px':'0';fitFrame()
 if(has&&cache.get(i)!==src){
  const high=unlock(i).catch(()=>null)
  const settle=turning?Promise.resolve():new Promise(resolve=>setTimeout(resolve,350))
